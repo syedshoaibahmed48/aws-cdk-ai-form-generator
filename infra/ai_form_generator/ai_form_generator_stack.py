@@ -7,7 +7,8 @@ from aws_cdk import (
     CfnOutput,
     RemovalPolicy,
     aws_cloudfront as cloudfront,
-    aws_cloudfront_origins as origins
+    aws_cloudfront_origins as origins,
+    aws_dynamodb as dynamodb
 )
 from constructs import Construct
 
@@ -61,8 +62,6 @@ function handler(event) {
             default_root_object="index.html"
         )
 
-        
-
         # Upload FE /dist to s3 bucket
         s3deploy.BucketDeployment(self, "DeployReactFrontend",
             sources=[s3deploy.Source.asset(str(frontend_dist))],
@@ -70,6 +69,19 @@ function handler(event) {
             prune=True, # to delete files no longer in /dist during stack update
             distribution=distribution,
             distribution_paths=["/*"]
+        )
+
+        # DynamoDB Table to store users, forms and responses
+        table = dynamodb.TableV2(self, "AIFormGeneratorDB",
+            partition_key=dynamodb.Attribute(name="pk", type=dynamodb.AttributeType.STRING),
+            sort_key=dynamodb.Attribute(name="sk", type=dynamodb.AttributeType.STRING),
+            billing=dynamodb.Billing.on_demand(),
+            global_secondary_indexes=[dynamodb.GlobalSecondaryIndexPropsV2(
+                index_name="forms-by-created-at",
+                partition_key=dynamodb.Attribute(name="gsi1pk", type=dynamodb.AttributeType.STRING),
+                sort_key=dynamodb.Attribute(name="gsi1sk", type=dynamodb.AttributeType.STRING)
+            )],
+            removal_policy=RemovalPolicy.DESTROY
         )
 
         # Cloud formation Outputs
