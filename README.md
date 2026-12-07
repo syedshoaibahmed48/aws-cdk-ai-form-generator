@@ -77,8 +77,8 @@ No hourly cost in this stack. CloudFront, S3 and Lambda bill by usage and have f
 
 - [x] React frontend with a fake API (forms list, create, dashboard, public form)
 - [x] Private S3 + CloudFront hosting with OAC, cache invalidation and SPA route rewrite
-- [ ] DynamoDB table (single-table design)
-- [ ] HTTP API behind the same CloudFront distribution (`/api/*`)
+- [x] DynamoDB table (single-table design) and GSI
+- [x] HTTP API behind the same CloudFront distribution (`/api/*`)
 - [ ] Lambdas for fetching and submitting forms, saving forms, and AI generation
 - [ ] Replace the frontend's fake API with real calls
 - [ ] AI cost controls: daily quota, token cap, throttling and a budget alarm
