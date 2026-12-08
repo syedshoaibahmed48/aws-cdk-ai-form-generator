@@ -1,0 +1,60 @@
+{
+  "owner": "demo@example.com",
+  "forms": [
+    {
+      "id": "demo-team-offsite",
+      "createdDaysAgo": 5,
+      "definition": {
+        "title": "Team Offsite RSVP",
+        "description": "Let us know if you can make it.",
+        "fields": [
+          { "id": "q1", "label": "Full name", "type": "text", "required": true },
+          { "id": "q2", "label": "Work email", "type": "email", "required": true },
+          { "id": "q3", "label": "Will you attend?", "type": "radio", "required": true, "options": ["Yes", "No", "Maybe"] },
+          { "id": "q4", "label": "Dietary needs", "type": "checkbox", "options": ["Vegetarian", "Vegan", "Gluten-free", "Nut allergy"] },
+          { "id": "q5", "label": "Arrival date", "type": "date" },
+          { "id": "q6", "label": "Anything else we should know?", "type": "textarea", "maxlength": 500 }
+        ]
+      },
+      "responses": [
+        { "hoursAgo": 1, "answers": { "q1": "Sara Ali", "q2": "sara@acme.com", "q3": "Yes", "q4": ["Vegetarian"], "q5": "2026-12-18" } },
+        { "hoursAgo": 3, "answers": { "q1": "Omar Khan", "q2": "omar@acme.com", "q3": "Yes", "q5": "2026-12-18" } },
+        { "hoursAgo": 5, "answers": { "q1": "Lina Haddad", "q2": "lina@acme.com", "q3": "Maybe", "q4": ["Gluten-free", "Nut allergy"] } },
+        { "hoursAgo": 8, "answers": { "q1": "Yusuf Demir", "q2": "yusuf@acme.com", "q3": "Yes", "q4": ["Vegan"], "q6": "Will bring a laptop for the demo." } },
+        { "hoursAgo": 20, "answers": { "q1": "Noor Saleh", "q2": "noor@acme.com", "q3": "No", "q6": "Travelling that week." } },
+        { "hoursAgo": 26, "answers": { "q1": "Dina Karim", "q2": "dina@acme.com", "q3": "Yes", "q4": ["Nut allergy"], "q5": "2026-12-17" } },
+        { "hoursAgo": 30, "answers": { "q1": "Ahmed Fahad", "q2": "ahmed@acme.com", "q3": "Yes", "q4": ["Vegetarian", "Gluten-free"] } },
+        { "hoursAgo": 52, "answers": { "q1": "Maya Chen", "q2": "maya@acme.com", "q3": "Yes", "q5": "2026-12-18" } },
+        { "hoursAgo": 75, "answers": { "q1": "Tariq Aziz", "q2": "tariq@acme.com", "q3": "Maybe" } },
+        { "hoursAgo": 90, "answers": { "q1": "Ben Wright", "q2": "ben@acme.com", "q3": "Yes", "q6": "Arriving a day early." } },
+        { "hoursAgo": 100, "answers": { "q1": "Hana Park", "q2": "hana@acme.com", "q3": "Yes", "q4": ["Vegan"] } },
+        { "hoursAgo": 120, "answers": { "q1": "Ravi Patel", "q2": "ravi@acme.com", "q3": "No" } }
+      ]
+    },
+    {
+      "id": "demo-workshop-feedback",
+      "createdDaysAgo": 3,
+      "definition": {
+        "title": "Workshop Feedback",
+        "description": "Two minutes, we promise.",
+        "fields": [
+          { "id": "q1", "label": "Overall rating (1-5)", "type": "number", "required": true, "min": 1, "max": 5 },
+          { "id": "q2", "label": "Which session did you attend?", "type": "select", "required": true, "options": ["Intro to Serverless", "IaC with CDK", "Cost Optimization", "Security Basics"] },
+          { "id": "q3", "label": "How was the pace?", "type": "radio", "options": ["Too slow", "Just right", "Too fast"] },
+          { "id": "q4", "label": "What worked well?", "type": "checkbox", "options": ["Examples", "Slides", "Live demos", "Q&A"] },
+          { "id": "q5", "label": "What should we improve?", "type": "textarea", "maxlength": 500 }
+        ]
+      },
+      "responses": [
+        { "hoursAgo": 2, "answers": { "q1": 5, "q2": "IaC with CDK", "q3": "Just right", "q4": ["Live demos", "Examples"] } },
+        { "hoursAgo": 6, "answers": { "q1": 4, "q2": "Intro to Serverless", "q3": "Just right", "q4": ["Slides"] } },
+        { "hoursAgo": 14, "answers": { "q1": 5, "q2": "IaC with CDK", "q3": "Too fast", "q4": ["Live demos", "Q&A"], "q5": "More time for the hands-on part." } },
+        { "hoursAgo": 30, "answers": { "q1": 3, "q2": "Cost Optimization", "q3": "Too slow", "q4": ["Slides"] } },
+        { "hoursAgo": 48, "answers": { "q1": 4, "q2": "Security Basics", "q3": "Just right", "q4": ["Examples", "Q&A"] } },
+        { "hoursAgo": 60, "answers": { "q1": 5, "q2": "IaC with CDK", "q3": "Just right", "q4": ["Live demos"] } },
+        { "hoursAgo": 80, "answers": { "q1": 2, "q2": "Intro to Serverless", "q3": "Too fast", "q5": "Needed more background first." } },
+        { "hoursAgo": 96, "answers": { "q1": 4, "q2": "Cost Optimization", "q3": "Just right", "q4": ["Examples"] } }
+      ]
+    }
+  ]
+}

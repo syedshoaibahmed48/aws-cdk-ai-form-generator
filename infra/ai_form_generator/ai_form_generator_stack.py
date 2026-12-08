@@ -13,7 +13,9 @@ from aws_cdk import (
     aws_logs as logs,
     aws_apigatewayv2 as apigwv2,
     aws_apigatewayv2_integrations as apigwv2_integrations,
-    Fn
+    Fn,
+    Duration,
+    triggers
 )
 from constructs import Construct
 
@@ -42,7 +44,6 @@ class AiFormGeneratorStack(Stack):
             retention=logs.RetentionDays.ONE_WEEK,
             removal_policy=RemovalPolicy.DESTROY
         )
-
         # Lambda Function (placeholder)
         hello_function = lambda_.Function(self, "AIFormGeneratorLambdaFn",
             code=lambda_.Code.from_asset(str(backend_dir)),
@@ -51,7 +52,6 @@ class AiFormGeneratorStack(Stack):
             log_group=hello_log_group
         )
         hello_function_integration=apigwv2_integrations.HttpLambdaIntegration("HelloFnIntegration", hello_function)
-
         # API Gateway (HTTP API)
         api =  apigwv2.HttpApi(self, "AIFormGeneratorAPI")
 
@@ -114,6 +114,22 @@ class AiFormGeneratorStack(Stack):
             )],
             removal_policy=RemovalPolicy.DESTROY
         )
+
+        # lambda func to seed sample forms and responese to empty dynamodb table
+        seed_log_group = logs.LogGroup(self, "SeedFnLogGroup",
+            retention=logs.RetentionDays.ONE_WEEK,
+            removal_policy=RemovalPolicy.DESTROY
+        )
+        seed_trigger = triggers.TriggerFunction(self, "SeedFn",
+            runtime=lambda_.Runtime.PYTHON_3_13,
+            handler="seed.handler.handler",
+            code=lambda_.Code.from_asset(str(backend_dir)),
+            timeout=Duration.seconds(30),
+            log_group=seed_log_group,
+            environment={"TABLE_NAME": table.table_name},
+            execute_after=[table]
+        )
+        table.grant_read_write_data(seed_trigger)
 
         # Cloud formation Outputs
         CfnOutput(self, "SiteUrl", value=distribution.domain_name)
