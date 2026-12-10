@@ -1,19 +1,22 @@
 import json
 import os
 from datetime import datetime, timezone
+import uuid
 
 import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
-from shared.http import respond
-from shared.items import user_item
+from shared.http import respond, parse_json
+from shared.items import user_item, form_item
 from shared.validators import is_valid_email, is_valid_form_id
+from shared.form_spec import validate as validate_definition
 
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 MAX_BODY_BYTES = 4 * 1024
 MAX_FORMS = 100
 MAX_SUBMISSIONS = 1000
+MAX_FORM_BODY_BYTES = 64 * 1024
 
 
 def now_iso():
@@ -103,6 +106,23 @@ def list_submissions(form_id):
     ]
     return respond(200, {"submissions": submissions})
 
+def save_form(event, owner):
+    body = event.get("body") or ""
+    if len(body.encode()) > MAX_FORM_BODY_BYTES:
+        return respond(413, {"errors": ["Request too large"]})
+    try:
+        payload = parse_json(body)
+    except ValueError:
+        return respond(400, {"errors": ["Body must be valid JSON"]})
+
+    definition = payload.get("definition") if isinstance(payload, dict) else None
+    errors = validate_definition(definition)
+    if errors:
+        return respond(400, {"errors": errors})
+
+    form_id = str(uuid.uuid4())
+    table.put_item(Item=form_item(form_id, definition, owner, now_iso()))
+    return respond(201, {"id": form_id})
 
 def delete_form(form_id):
     """Delete the form and every submission, which all share the same pk."""
@@ -124,9 +144,13 @@ def handler(event, context):
     if route == "POST /api/users":
         return sign_in(event)
 
-    if current_user(event) is None:
+    user = current_user(event)
+
+    if user is None:
         return respond(401, {"errors": ["Sign in required"]})
 
+    if route == "POST /api/forms":
+        return save_form(event, user)
     if route == "GET /api/forms":
         return list_forms()
 

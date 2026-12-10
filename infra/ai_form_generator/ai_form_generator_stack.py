@@ -132,6 +132,7 @@ class AiFormGeneratorStack(Stack):
         api.add_routes(path="/api/forms", methods=[apigwv2.HttpMethod.GET], integration=admin_integration)
         api.add_routes(path="/api/forms/{id}/responses", methods=[apigwv2.HttpMethod.GET], integration=admin_integration)
         api.add_routes(path="/api/forms/{id}", methods=[apigwv2.HttpMethod.DELETE], integration=admin_integration)
+        api.add_routes(path="/api/forms", methods=[apigwv2.HttpMethod.GET, apigwv2.HttpMethod.POST], integration=admin_integration)
 
         # Cloud formation Outputs
         CfnOutput(self, "SiteUrl", value=distribution.domain_name)
