@@ -19,10 +19,10 @@ def form_item(form_id, definition, owner, created_at):
     }
 
 
-def response_item(form_id, answers, submitted_at):
+def response_item(form_id, submission, submitted_at):
     return {
         "pk": f"FORM#{form_id}",
         "sk": f"RESP#{submitted_at}#{secrets.token_hex(3)}",
-        "answers": answers,
+        "submission": submission,
         "submittedAt": submitted_at,
     }

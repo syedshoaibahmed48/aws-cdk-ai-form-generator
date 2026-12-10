@@ -3,7 +3,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-
+import uuid
 import boto3
 
 from shared.items import form_item, response_item, user_item
@@ -29,10 +29,11 @@ def handler(event, context):
     with table.batch_writer() as batch:
         batch.put_item(Item=user_item(owner, iso(now - timedelta(days=7))))
         for form in data["forms"]:
+            form_id = str(uuid.uuid4())
             created = iso(now - timedelta(days=form["createdDaysAgo"]))
-            batch.put_item(Item=form_item(form["id"], form["definition"], owner, created))
+            batch.put_item(Item=form_item(form_id, form["definition"], owner, created))
             for resp in form["responses"]:
                 submitted = iso(now - timedelta(hours=resp["hoursAgo"]))
-                batch.put_item(Item=response_item(form["id"], resp["answers"], submitted))
+                batch.put_item(Item=response_item(form_id, resp["submission"], submitted))
 
     return {"seededForms": len(data["forms"])}

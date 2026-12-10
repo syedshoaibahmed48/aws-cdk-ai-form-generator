@@ -39,27 +39,8 @@ class AiFormGeneratorStack(Stack):
         backend_dir = project_root / "backend" 
         spa_route_rewrite_fn_code = project_root / "infra" / "cloudfront_functions" / "spa_route_rewrite.js"
 
-        # Log group created here so it is deleted with the stack
-        hello_log_group = logs.LogGroup(self, "HelloFnLogGroup",
-            retention=logs.RetentionDays.ONE_WEEK,
-            removal_policy=RemovalPolicy.DESTROY
-        )
-        # Lambda Function (placeholder)
-        hello_function = lambda_.Function(self, "AIFormGeneratorLambdaFn",
-            code=lambda_.Code.from_asset(str(backend_dir)),
-            runtime=lambda_.Runtime.PYTHON_3_13,
-            handler = "hello.handler",
-            log_group=hello_log_group
-        )
-        hello_function_integration=apigwv2_integrations.HttpLambdaIntegration("HelloFnIntegration", hello_function)
         # API Gateway (HTTP API)
         api =  apigwv2.HttpApi(self, "AIFormGeneratorAPI")
-
-        api.add_routes(
-            path="/api/hello",
-            methods=[apigwv2.HttpMethod.GET],
-            integration=hello_function_integration
-        )
 
         # /forms, /form/abc etc. are React routes, not files in S3, so a direct visit fails unless we serve index.html.
         # Serve index.html for all React routes (no file extension);
@@ -130,6 +111,27 @@ class AiFormGeneratorStack(Stack):
             execute_after=[table]
         )
         table.grant_read_write_data(seed_trigger)
+
+        # lambda func to handle admin requests i.e.. signup/signin and create, list, delete forms
+        admin_log_group = logs.LogGroup(self, "AdminFnLogGroup",
+            retention=logs.RetentionDays.ONE_WEEK,
+            removal_policy=RemovalPolicy.DESTROY
+        )
+        admin_fn = lambda_.Function(self, "AdminFn",
+            runtime=lambda_.Runtime.PYTHON_3_13,
+            handler="admin.handler.handler",
+            code=lambda_.Code.from_asset(str(backend_dir)),
+            timeout=Duration.seconds(10),
+            log_group=admin_log_group,
+            environment={"TABLE_NAME": table.table_name}
+        )
+        # Admin reads, writes and deletes items, and queries the index. This grant covers the index too.
+        table.grant_read_write_data(admin_fn)
+        admin_integration = apigwv2_integrations.HttpLambdaIntegration("AdminFnIntegration", admin_fn)
+        api.add_routes(path="/api/users", methods=[apigwv2.HttpMethod.POST], integration=admin_integration)
+        api.add_routes(path="/api/forms", methods=[apigwv2.HttpMethod.GET], integration=admin_integration)
+        api.add_routes(path="/api/forms/{id}/responses", methods=[apigwv2.HttpMethod.GET], integration=admin_integration)
+        api.add_routes(path="/api/forms/{id}", methods=[apigwv2.HttpMethod.DELETE], integration=admin_integration)
 
         # Cloud formation Outputs
         CfnOutput(self, "SiteUrl", value=distribution.domain_name)
