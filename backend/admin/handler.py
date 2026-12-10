@@ -11,6 +11,7 @@ from shared.http import respond, parse_json
 from shared.items import user_item, form_item
 from shared.validators import is_valid_email, is_valid_form_id
 from shared.form_spec import validate as validate_definition
+from shared.auth import current_user
 
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 MAX_BODY_BYTES = 4 * 1024
@@ -21,14 +22,6 @@ MAX_FORM_BODY_BYTES = 64 * 1024
 
 def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def current_user(event):
-    email = (event.get("headers") or {}).get("x-user-email", "").strip().lower()
-    if not is_valid_email(email):
-        return None
-    found = table.get_item(Key={"pk": f"USER#{email}", "sk": "PROFILE"})
-    return email if "Item" in found else None
 
 
 def form_exists(form_id):
@@ -144,7 +137,7 @@ def handler(event, context):
     if route == "POST /api/users":
         return sign_in(event)
 
-    user = current_user(event)
+    user = current_user(event, table)
 
     if user is None:
         return respond(401, {"errors": ["Sign in required"]})

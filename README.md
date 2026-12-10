@@ -27,12 +27,18 @@ Browser ──HTTPS──> CloudFront ──┬─ /*     ──> S3 (private, v
 
 The site and the API share one CloudFront distribution, so the browser talks to a single domain and there is no CORS to configure. The three Lambdas have separate least-privilege roles: only `ai` can call Bedrock, and `public` can only read forms and write responses.
 
-
 ## AI generation
 
-Form json is generated with Amazon Bedrock, using the Converse API with tool use. The model's output is checked by a server-side validator before it is stored.
+Forms are generated with Amazon Bedrock, using the Converse API with tool use. The model's output is checked by a server-side validator before it is stored.
 
-The project uses **Amazon Nova 2 Lite**, which proved good enough during local proof-of-concept testing. To use a different model, change `modelId` in `config.json` at the project root. Make sure it is a valid Bedrock model ID or inference profile ID/ARN that works in your deployment region and AWS account.
+The project uses **Amazon Nova 2 Lite** through its global inference profile, which proved good enough during local proof-of-concept testing. Deploy to a region where this profile is available (`us-east-1` works). Global profiles can route requests to other regions, so check that this fits your data-residency needs.
+
+To use a different model, change these two constants at the top of `infra/ai_form_generator/ai_form_generator_stack.py`:
+
+- `AI_MODEL_ID`: the model or inference profile ID the app calls (for example `global.amazon.nova-2-lite-v1:0`).
+- `AI_BASE_MODEL_ID`: the underlying model ID without any region prefix (for example `amazon.nova-2-lite-v1:0`), used in the IAM policy.
+
+Change both together. The IAM policy in the stack is written for a global inference profile, so a geographic profile (`us.`, `eu.`) also needs its policy adjusted. Everything else your model needs is up to you: availability in your region, any access steps in your AWS account, and support for the Converse API with tool use.
 
 ## Prerequisites
 
